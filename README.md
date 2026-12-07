@@ -2,6 +2,10 @@
 
 A clean Flask + HTML + CSS + JavaScript web application for heart disease risk estimation, rebuilt from a legacy Streamlit prototype.
 
+## Preview
+
+![Cardiac Risk Assessment home page](static/images/app-home.png)
+
 ## Setup
 
 1. Create and activate a virtual environment:
