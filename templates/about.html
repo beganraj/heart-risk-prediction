@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}About &amp; Model | Cardiac Risk Assessment{% endblock %}
+
+{% block content %}
+<section class="about-header">
+    <h1>About the Dataset &amp; Model</h1>
+    <p>Transparency into how the Cardiac Risk Assessment System works, its performance, and its limitations.</p>
+</section>
+
+<div class="features-grid">
+    <div class="card">
+        <h3>Dataset Overview</h3>
+        <p><strong>Total Records:</strong> {{ "{:,}".format(metrics.dataset_rows) }}</p>
+        <p><strong>Features Used:</strong> {{ metrics.dataset_features }}</p>
+        <p><strong>Positive Cases:</strong> {{ "{:,}".format(metrics.positive_cases) }} ({{ metrics.positive_rate_pct }}%)</p>
+        <p><strong>Negative Cases:</strong> {{ "{:,}".format(metrics.negative_cases) }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Model Architecture</h3>
+        <p><strong>Algorithm:</strong> Logistic Regression (<code>class_weight="balanced"</code>)</p>
+        <p><strong>Preprocessing:</strong> <code>StandardScaler</code> for numeric features, <code>OneHotEncoder</code> for categorical features.</p>
+        <p><strong>Split:</strong> 80% train / 20% stratified test ({{ "{:,}".format(metrics.test_size) }} test rows).</p>
+    </div>
+
+    <div class="card">
+        <h3>Test Set Metrics</h3>
+        <p><strong>ROC-AUC:</strong> {{ metrics.roc_auc }}</p>
+        <p><strong>Recall:</strong> {{ metrics.recall }}</p>
+        <p><strong>Precision:</strong> {{ metrics.precision }}</p>
+        <p><strong>F1 Score:</strong> {{ metrics.f1_score }}</p>
+        <p><strong>Accuracy:</strong> {{ metrics.accuracy }}</p>
+    </div>
+</div>
+
+<section class="disclaimer-box">
+    <strong>Important Limitations:</strong> Because only {{ metrics.positive_rate_pct }}% of the dataset represents positive heart disease cases,
+    the model uses balanced class weights to prioritize <strong>recall</strong> and <strong>ROC-AUC</strong> over raw accuracy.
+    This means it is tuned to flag potential risk rather than miss positive cases, which can result in false positives.
+    Always consult a qualified healthcare provider for clinical decisions.
+</section>
+{% endblock %}

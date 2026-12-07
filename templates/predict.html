@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment | Cardiac Risk Assessment{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-header">
+        <h1>Cardiac Risk Assessment</h1>
+        <p>Complete all three steps below for an accurate risk estimate.</p>
+    </div>
+
+    <div class="stepper" aria-label="Form progress">
+        <div class="step-indicator active" data-step="1">
+            <span class="step-num">1</span>
+            <span class="step-label">Demographics &amp; BMI</span>
+        </div>
+        <div class="step-indicator" data-step="2">
+            <span class="step-num">2</span>
+            <span class="step-label">Lifestyle &amp; Health</span>
+        </div>
+        <div class="step-indicator" data-step="3">
+            <span class="step-num">3</span>
+            <span class="step-label">Medical History</span>
+        </div>
+    </div>
+
+    <form id="riskForm" action="{{ url_for('predict') }}" method="POST" novalidate>
+        <!-- Step 1: Demographics & BMI -->
+        <div class="form-step active" data-step="1">
+            <h2>Step 1: Demographics &amp; Body Mass Index</h2>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="Sex">Sex</label>
+                    <select id="Sex" name="Sex" required>
+                        {% for opt in sex_options %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="AgeCategory">Age Category</label>
+                    <select id="AgeCategory" name="AgeCategory" required>
+                        {% for opt in age_categories %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="Race">Race / Ethnicity</label>
+                    <select id="Race" name="Race" required>
+                        {% for opt in race_options %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group full-width bmi-helper-box">
+                    <div class="bmi-helper-header">
+                        <strong>Optional BMI Calculator</strong>
+                        <span>Enter height &amp; weight to auto-fill BMI</span>
+                    </div>
+                    <div class="bmi-calc-row">
+                        <div>
+                            <label for="calcHeight">Height (cm)</label>
+                            <input type="number" id="calcHeight" min="50" max="250" step="0.1" placeholder="e.g. 175">
+                        </div>
+                        <div>
+                            <label for="calcWeight">Weight (kg)</label>
+                            <input type="number" id="calcWeight" min="20" max="300" step="0.1" placeholder="e.g. 72">
+                        </div>
+                        <button type="button" id="calcBmiBtn" class="btn btn-secondary">Calculate BMI</button>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="BMI">Body Mass Index (BMI) <span class="hint">(10 &ndash; 100)</span></label>
+                    <input type="number" id="BMI" name="BMI" min="10" max="100" step="0.1" value="25.0" required>
+                </div>
+            </div>
+
+            <div class="form-nav">
+                <span></span>
+                <button type="button" class="btn btn-primary next-step">Next: Lifestyle &amp; Health &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Lifestyle & General Health -->
+        <div class="form-step" data-step="2">
+            <h2>Step 2: Lifestyle &amp; General Health</h2>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="GenHealth">General Health</label>
+                    <select id="GenHealth" name="GenHealth" required>
+                        {% for opt in gen_health_options %}
+                            <option value="{{ opt }}" {% if opt == 'Good' %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="SleepTime">Average Sleep (hours/day): <strong id="SleepTimeVal">7</strong>h</label>
+                    <input type="range" id="SleepTime" name="SleepTime" min="1" max="24" step="1" value="7">
+                </div>
+
+                <div class="form-group">
+                    <label for="PhysicalHealth">Poor Physical Health Days (past 30 days): <strong id="PhysicalHealthVal">0</strong></label>
+                    <input type="range" id="PhysicalHealth" name="PhysicalHealth" min="0" max="30" step="1" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="MentalHealth">Poor Mental Health Days (past 30 days): <strong id="MentalHealthVal">0</strong></label>
+                    <input type="range" id="MentalHealth" name="MentalHealth" min="0" max="30" step="1" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Physical Activity (past 30 days)</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="PhysicalActivity" value="{{ opt }}" {% if opt == 'Yes' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Smoked at least 100 cigarettes in life?</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="Smoking" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Heavy Alcohol Drinking? (&gt;14/wk men, &gt;7/wk women)</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="AlcoholDrinking" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Serious difficulty walking or climbing stairs?</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="DiffWalking" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-nav">
+                <button type="button" class="btn btn-secondary prev-step">&larr; Previous</button>
+                <button type="button" class="btn btn-primary next-step">Next: Medical History &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Medical History -->
+        <div class="form-step" data-step="3">
+            <h2>Step 3: Medical History</h2>
+
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="Diabetic">Diabetes Status</label>
+                    <select id="Diabetic" name="Diabetic" required>
+                        {% for opt in diabetic_options %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Ever had a Stroke?</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="Stroke" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ever diagnosed with Asthma?</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="Asthma" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ever diagnosed with Kidney Disease?</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="KidneyDisease" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ever diagnosed with Skin Cancer?</label>
+                    <div class="radio-group">
+                        {% for opt in yes_no_options %}
+                            <label class="radio-pill">
+                                <input type="radio" name="SkinCancer" value="{{ opt }}" {% if opt == 'No' %}checked{% endif %}>
+                                <span>{{ opt }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-nav">
+                <button type="button" class="btn btn-secondary prev-step">&larr; Previous</button>
+                <button type="submit" class="btn btn-primary">Calculate Heart Risk</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

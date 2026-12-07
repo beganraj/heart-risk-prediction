@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Result | Cardiac Risk Assessment{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/result.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="result-wrapper">
+    <div class="result-card risk-{{ risk_class }}">
+        <div class="result-header">
+            <span class="risk-badge">{{ risk_level }}</span>
+            <h1>Estimated Cardiac Risk: {{ risk_pct }}%</h1>
+            <p class="result-summary">{{ summary_text }}</p>
+        </div>
+
+        <div class="result-visuals">
+            <div class="gauge-container">
+                <div class="gauge-bar">
+                    <div class="gauge-fill" style="width: {{ risk_pct }}%;"></div>
+                </div>
+                <div class="gauge-labels">
+                    <span>0% (Low)</span>
+                    <span>50% (Moderate)</span>
+                    <span>100% (High)</span>
+                </div>
+            </div>
+
+            <div class="result-image-box">
+                <img src="{{ url_for('static', filename='images/' + result_image) }}" alt="{{ risk_level }} illustration" class="result-img">
+            </div>
+        </div>
+
+        <div class="result-actions">
+            <a href="{{ url_for('predict') }}" class="btn btn-primary">Run Another Assessment</a>
+            <a href="{{ url_for('about') }}" class="btn btn-secondary">How This Is Calculated</a>
+        </div>
+    </div>
+
+    <div class="card summary-table-card">
+        <h2>Submitted Health Profile</h2>
+        <div class="summary-grid">
+            {% for key, value in input_data.items() %}
+                <div class="summary-item">
+                    <span class="summary-key">{{ key }}</span>
+                    <span class="summary-val">{{ value }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

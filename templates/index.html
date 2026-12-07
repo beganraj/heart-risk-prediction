@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Cardiac Risk Assessment{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <span class="badge">Preventive Health Screening</span>
+        <h1>Understand Your Heart Disease Risk in Minutes</h1>
+        <p class="hero-subtitle">
+            Answer 17 simple health and lifestyle questions to receive an evidence-based
+            cardiac risk probability powered by a balanced logistic regression model trained
+            on over 319,000 CDC survey records.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('predict') }}" class="btn btn-primary">Start Assessment</a>
+            <a href="{{ url_for('about') }}" class="btn btn-secondary">Learn About the Model</a>
+        </div>
+    </div>
+    <div class="hero-media">
+        <img src="{{ url_for('static', filename='images/doctor.png') }}" alt="Doctor illustration" class="hero-image">
+    </div>
+</section>
+
+<section class="features-grid">
+    <div class="card">
+        <h3>3-Step Guided Form</h3>
+        <p>Organized into Demographics, Lifestyle &amp; General Health, and Medical History with a built-in BMI calculator.</p>
+    </div>
+    <div class="card">
+        <h3>Balanced ML Pipeline</h3>
+        <p>Uses a scikit-learn pipeline with StandardScaler, OneHotEncoder, and class-balanced Logistic Regression.</p>
+    </div>
+    <div class="card">
+        <h3>Clear Risk Breakdown</h3>
+        <p>Displays your estimated probability gauge, risk tier, and a summary of the inputs used for prediction.</p>
+    </div>
+</section>
+
+<section class="disclaimer-box">
+    <strong>Medical Disclaimer:</strong> This tool is intended for educational and informational purposes only.
+    If you are experiencing acute symptoms (such as chest pain or shortness of breath), seek emergency medical care immediately.
+</section>
+{% endblock %}
